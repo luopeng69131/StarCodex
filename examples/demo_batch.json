@@ -1,0 +1,17 @@
+{
+  "batch_id": "example-starlink-batch",
+  "data_path": null,
+  "metadata": {
+    "schema_changed": false,
+    "missing_fields": [],
+    "invalid_ratio": 0.02,
+    "unknown_profile_ratio": 0.22,
+    "unexplained_failures": 9,
+    "feature_shift": true,
+    "severe_session_cases": 3,
+    "overestimation_cases": 6,
+    "candidate_profiles": ["candidate-profile"],
+    "candidate_features": ["candidate-feature"],
+    "requested_outputs": ["benchmark_table"]
+  }
+}

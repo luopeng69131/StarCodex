@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+.venv/
+venv/
+
+# StarCodex runtime products
+outputs/
+workspace/
+artifact_memory.jsonl
+analysis_state.json
+
+# Measurement data is obtained from the upstream StarNet project.
+/data/
+*.zip
+*.pkl
+*.parquet
+
+# Credentials and local tooling
+.env
+.env.*
+!.env.example
+.codex/
+.idea/
+.vscode/
+*.log
+
+# OS/editor files
+.DS_Store
+*~
