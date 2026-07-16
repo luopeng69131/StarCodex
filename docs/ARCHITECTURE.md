@@ -1,8 +1,8 @@
 # Architecture
 
 StarCodex separates dynamic program generation from artifact acceptance. The
-reference implementation is intentionally compact so each transition can be
-inspected.
+architecture exposes each transition from measurement evidence to an accepted
+analysis artifact.
 
 ## Core Contracts
 
@@ -17,16 +17,16 @@ inspected.
 
 `GapDetector` compares a batch with `AnalysisState`. `TaskBuilder` maps each
 selected gap to an artifact contract. A `CodingBackend` generates `artifact.py`;
-the public package provides both a deterministic demo backend and a Codex CLI
+the package provides both a deterministic demo backend and a Codex CLI
 backend. `ArtifactValidator` compiles and executes the program, then checks its
 input contract, referenced data path, measurement-evidence references, and
-structured output. Failed checks are
-returned to the backend for repair. Accepted records are appended to Artifact
-Memory, and the state is persisted for the next batch.
+structured output. Failed checks are returned to the backend for repair.
+Accepted records are appended to Artifact Memory, and the state is persisted
+for the next batch.
 
 ## Extension Points
 
-The public interfaces are small by design:
+The following interfaces support extension:
 
 - replace `GapDetector` to introduce domain-specific gap evidence;
 - implement `CodingBackend` to connect another coding harness;

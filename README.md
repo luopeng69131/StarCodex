@@ -21,11 +21,11 @@
 
 StarCodex is a dynamic coding harness for turning newly available Starlink
 measurements into executable and validated analysis artifacts. It detects gaps
-in the current analysis state, formulates a bounded coding task, asks Codex to
+in the current analysis state, formulates a structured coding task, asks Codex to
 generate or repair an analysis program, and accepts the resulting artifact only
 after layered validation.
 
-The public release focuses on the reusable method path:
+Its core capabilities include:
 
 - state-aware analysis-gap detection;
 - structured coding-task construction;
@@ -87,8 +87,7 @@ remain in the selected workspace for inspection.
 
 ### 3. Prepare StarNet measurements
 
-The dataset is not redistributed in this repository. Obtain the public data by
-following the instructions in the
+Obtain the public measurements by following the instructions in the
 [ConnectedSystemsLab/StarNet](https://github.com/ConnectedSystemsLab/StarNet)
 repository, place the downloaded ZIP archives in one directory, and run:
 
@@ -113,32 +112,9 @@ StarCodex/
 ├── src/starcodex/          # Core harness and data processor
 ├── examples/               # Minimal measurement-batch input
 ├── tests/                  # Contract and workflow tests
-├── docs/                   # Architecture, data, and release scope
+├── docs/                   # Architecture and dataset guides
 ├── assets/                 # Paper concept and framework figures
 └── .github/workflows/      # Continuous integration
-```
-
-## Reproducibility Scope
-
-This repository publishes the method skeleton and the measurement-processing
-protocol needed to inspect, extend, and test the StarCodex workflow. Dataset
-archives, credentials, generated workspaces, and paper-specific experiment
-orchestration are intentionally not distributed. The stable public contracts
-and release boundaries are documented in [Release Scope](docs/RELEASE_SCOPE.md).
-
-Generated analysis programs are executable code. Review their task workspace
-and run them in an appropriately isolated environment when processing untrusted
-inputs.
-
-## Citation
-
-```bibtex
-@article{luo2026starcodex,
-  title   = {StarCodex: Dynamic Coding for Starlink Measurement Analysis and Experiment Automation},
-  author  = {Luo, Pengcheng and others},
-  year    = {2026},
-  note    = {Manuscript under review}
-}
 ```
 
 ## Acknowledgements

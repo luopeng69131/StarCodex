@@ -23,7 +23,7 @@ StarCodex 将持续到来的 Starlink 测量数据转化为可执行、可检查
 组织为结构化 coding task，再由 Codex 生成或修复分析程序。程序通过代码、数据、
 测量语义和输出检查后，产物才会写入 Artifact Memory 并更新分析状态。
 
-公开版本保留以下核心逻辑：
+核心能力包括：
 
 - analysis-gap detection 与任务构造；
 - Codex CLI 代码生成和基于反馈的修复；
@@ -52,7 +52,7 @@ starcodex run \
 
 ## StarNet 数据处理
 
-本仓库不包含数据集。请根据
+请根据
 [ConnectedSystemsLab/StarNet](https://github.com/ConnectedSystemsLab/StarNet)
 的说明获取官方数据压缩包，然后执行：
 
@@ -65,15 +65,6 @@ starcodex prepare-starnet \
 默认协议从压缩包流式生成 10 分钟有效测量片段，并输出
 `valid_segments.csv` 与 `processing_audit.json`。详细逻辑见
 [数据协议](docs/DATASET.md)。
-
-## 开源边界
-
-该仓库提供可复用的方法骨架与数据处理协议，不包含原始数据、账号凭证、运行工作区
-或论文专用的实验编排和参数选择。公开接口和边界见
-[发布说明](docs/RELEASE_SCOPE.md)。
-
-Codex 生成的分析程序属于可执行代码。处理不可信输入时，应先检查任务工作区，并在
-合适的隔离环境中运行。
 
 ## 致谢
 

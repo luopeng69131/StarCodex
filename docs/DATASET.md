@@ -4,7 +4,7 @@
 
 StarCodex uses the public measurement release from
 [ConnectedSystemsLab/StarNet](https://github.com/ConnectedSystemsLab/StarNet).
-The dataset itself is not copied into this repository.
+The upstream repository provides the measurement archives and collection details.
 
 ## Inputs
 
@@ -36,9 +36,10 @@ complete multi-gigabyte log in memory.
 
 ## Outputs
 
-`valid_segments.csv` contains one record per valid segment. It does not contain
-the original throughput time series. `processing_audit.json` records source
-archives, regional counts, runs seen, candidate windows, and rejected windows.
+`valid_segments.csv` contains one record per valid segment with throughput,
+latency, region, source-run, and handover summary fields. `processing_audit.json`
+records source archives, regional counts, runs seen, candidate windows, and
+rejected windows.
 
 With the three official archives used in the paper, the default protocol yields
 5,814 valid 10-minute segments: 4,421 US, 1,150 OSN, and 243 VIC segments. Counts
