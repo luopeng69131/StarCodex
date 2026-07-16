@@ -13,8 +13,16 @@
 
 </div>
 
+## Motivation
+
+Starlink measurements continuously arrive from heterogeneous applications,
+regions, time periods, and link conditions. Turning these measurements into
+reliable data audits, profile descriptions, hard-case benchmarks, risk windows,
+figures, and case studies requires analysis programs that can evolve with the
+observed data and remain connected to measurement evidence.
+
 <p align="center">
-  <img src="assets/starcodex_concept.png" width="92%" alt="StarCodex concept">
+  <img src="assets/starcodex_background.jpg" width="96%" alt="Starlink measurement-analysis problem">
 </p>
 
 ## Overview
@@ -33,6 +41,10 @@ Its core capabilities include:
 - code, data, measurement, and output validation;
 - persistent Artifact Memory; and
 - streaming preparation of fixed-duration segments from StarNet archives.
+
+<p align="center">
+  <img src="assets/starcodex_concept.png" width="92%" alt="StarCodex concept">
+</p>
 
 ## Workflow
 

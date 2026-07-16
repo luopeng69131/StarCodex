@@ -12,8 +12,14 @@
 
 </div>
 
+## 研究背景
+
+Starlink 测量数据持续来自不同应用、地区、时间和链路状态。为了将这些数据转化为
+可靠的数据审计、profile 描述、hard-case benchmark、风险窗口、实验图表和案例，
+分析程序需要随观测数据持续更新，并让输出结果与测量证据保持关联。
+
 <p align="center">
-  <img src="assets/starcodex_concept.png" width="92%" alt="StarCodex 概念图">
+  <img src="assets/starcodex_background.jpg" width="96%" alt="Starlink 测量分析问题">
 </p>
 
 ## 项目简介
@@ -30,6 +36,10 @@ StarCodex 将持续到来的 Starlink 测量数据转化为可执行、可检查
 - 分层 artifact validation；
 - Artifact Memory 与跨批次状态更新；
 - 面向 StarNet ZIP 数据的流式固定时长切分。
+
+<p align="center">
+  <img src="assets/starcodex_concept.png" width="92%" alt="StarCodex 概念图">
+</p>
 
 ## 快速开始
 
