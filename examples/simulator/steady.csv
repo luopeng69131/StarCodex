@@ -1,0 +1,9 @@
+run_id,second,segment_id,throughput_mbps
+steady,0,a,50
+steady,1,a,50
+steady,2,a,50
+steady,3,a,50
+steady,4,a,50
+steady,5,a,50
+steady,6,b,50
+steady,7,b,50

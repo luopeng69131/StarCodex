@@ -12,6 +12,7 @@ venv/
 
 # StarCodex runtime products
 outputs/
+/runs/
 workspace/
 artifact_memory.jsonl
 analysis_state.json
@@ -21,6 +22,8 @@ analysis_state.json
 *.zip
 *.pkl
 *.parquet
+*.csv
+!examples/simulator/*.csv
 
 # Credentials and local tooling
 .env

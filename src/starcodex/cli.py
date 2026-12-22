@@ -8,8 +8,10 @@ from pathlib import Path
 
 from .backends import CodexCLIBackend, DemoBackend
 from .data import StarNetProcessor
+from .data.trace_csv import convert_trace
 from .harness import StarCodexHarness
 from .models import MeasurementBatch
+from .simulator import load_scenario, simulate
 
 
 def demo_batch() -> MeasurementBatch:
@@ -82,6 +84,20 @@ def cmd_prepare_starnet(args: argparse.Namespace) -> None:
     print(json.dumps(compact, indent=2))
 
 
+def cmd_convert_trace(args: argparse.Namespace) -> None:
+    count = convert_trace(args.archive, args.member, args.output,
+                          segment_seconds=args.segment_seconds, run_id=args.run_id)
+    print(json.dumps({"observed_seconds": count, "output": args.output}, indent=2))
+
+
+def cmd_simulate(args: argparse.Namespace) -> None:
+    result = simulate(load_scenario(args.scenario))
+    output = Path(args.output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(result["summary"], indent=2))
+
+
 def add_harness_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--workspace", required=True)
     parser.add_argument("--backend", choices=["demo", "codex"], default="demo")
@@ -117,8 +133,24 @@ def main() -> None:
     prepare.add_argument("--min-latency-samples", type=int, default=300)
     prepare.set_defaults(func=cmd_prepare_starnet)
 
+    convert = commands.add_parser("convert-trace", help="prepare one StarNet run for the simulator")
+    convert.add_argument("--archive", required=True)
+    convert.add_argument("--member", required=True, help="path of network_measurements.log within the ZIP")
+    convert.add_argument("--output", required=True)
+    convert.add_argument("--segment-seconds", type=int, default=600)
+    convert.add_argument("--run-id", default="run-1")
+    convert.set_defaults(func=cmd_convert_trace)
+
+    sim = commands.add_parser("simulate", help="simulate batch reporting and analysis repair")
+    sim.add_argument("--scenario", required=True)
+    sim.add_argument("--output", required=True, help="path to write the simulation JSON report")
+    sim.set_defaults(func=cmd_simulate)
+
     args = parser.parse_args()
-    args.func(args)
+    try:
+        args.func(args)
+    except (OSError, ValueError, TypeError, KeyError) as error:
+        parser.exit(2, f"starcodex: {error}\n")
 
 
 if __name__ == "__main__":

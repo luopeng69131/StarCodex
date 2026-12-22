@@ -1,0 +1,25 @@
+{
+  "report_deadline_s": 10,
+  "repair_budget_s": 20,
+  "report_duration_s": 1,
+  "dependent_reports": 2,
+  "rule": {
+    "history_s": 4,
+    "window_s": 2,
+    "min_windows": 2,
+    "capacity_mbps": 20,
+    "ratio": 1.5
+  },
+  "batches": [
+    {"id": "batch-1", "release_s": 0, "csv": "boundary.csv"},
+    {"id": "batch-2", "release_s": 5, "csv": "boundary-next.csv"},
+    {"id": "batch-3", "release_s": 12, "csv": "steady.csv"}
+  ],
+  "held_out": [
+    {"id": "held-out", "csv": "boundary-held-out.csv"}
+  ],
+  "attempts": [
+    {"duration_s": 3, "program": "empty"},
+    {"duration_s": 5, "program": "repaired"}
+  ]
+}

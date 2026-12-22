@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "starcodex"
-version = "0.1.0"
-description = "Dynamic coding harness for Starlink measurement analysis and experiment automation"
+version = "0.2.0"
+description = "Dynamic coding harness and simulator for maintaining Starlink measurement reports"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {file = "LICENSE"}
@@ -16,7 +16,7 @@ keywords = [
   "Starlink",
   "network measurement",
   "coding agent",
-  "experiment automation",
+  "discrete-event simulation",
 ]
 classifiers = [
   "Development Status :: 3 - Alpha",

@@ -2,135 +2,72 @@
 
 # StarCodex
 
-### Dynamic Coding for Starlink Measurement Analysis and Experiment Automation
+**A Dynamic Coding Harness for Automated Maintenance of Starlink Measurement Analysis**
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![License](https://img.shields.io/badge/License-MIT-2E8B57.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![MIT License](https://img.shields.io/badge/License-MIT-2E8B57)](LICENSE)
 [![Tests](https://github.com/luopeng69131/StarCodex/actions/workflows/tests.yml/badge.svg)](https://github.com/luopeng69131/StarCodex/actions/workflows/tests.yml)
-[![Dataset](https://img.shields.io/badge/Data-StarNet-0B7285)](https://github.com/ConnectedSystemsLab/StarNet)
 
-[English](README.md) | [简体中文](README_CN.md)
+English · [简体中文](README.zh-CN.md)
+
+[Simulator](docs/SIMULATOR.md) · [Data preparation](docs/DATASET.md) · [Method core](docs/ARCHITECTURE.md)
+
+<img src="assets/measurement-to-report.png" width="100%" alt="StarCodex recovers a missed throughput-overestimation interval and reuses the corrected diagnostic on later batches">
+
+<sub>A missing forecast event becomes visible after repair. The same diagnostic carries forward to later measurements.</sub>
 
 </div>
 
-## Motivation
+## Why StarCodex?
 
-Starlink measurements continuously arrive from heterogeneous applications,
-regions, time periods, and link conditions. Turning these measurements into
-reliable data audits, profile descriptions, hard-case benchmarks, risk windows,
-figures, and case studies requires analysis programs that can evolve with the
-observed data and remain connected to measurement evidence.
+A throughput forecast can stay high just as Starlink capacity drops. The resulting forecast error matters for video streaming, and a reporting program that drops history at a storage boundary may miss the entire event. As measurements arrive, researchers need to keep existing reports running, check new analytical behavior, and carry verified repairs forward.
+
+StarCodex models this as two concurrent activities: scheduled reports use the active program, while a gap triggers maintenance. A coding task supplies the reporting rule and measurement evidence. The harness checks the candidate and adopts it for still-due reports and future batches.
 
 <p align="center">
-  <img src="assets/starcodex_background.jpg" width="96%" alt="Starlink measurement-analysis problem">
+  <img src="assets/framework.png" width="94%" alt="Parallel paths for report generation and gap-triggered maintenance, joined by validation and artifact adoption">
+  <br><sub>Report delivery and program maintenance share an active analysis state.</sub>
 </p>
 
-## Overview
+## Run the simulator
 
-StarCodex is a dynamic coding harness for turning newly available Starlink
-measurements into executable and validated analysis artifacts. It detects gaps
-in the current analysis state, formulates a structured coding task, asks Codex to
-generate or repair an analysis program, and accepts the resulting artifact only
-after layered validation.
+The discrete-event simulator models the **measurement-analysis workload**: batch arrivals, report deadlines, candidate attempts, validation, and program reuse. Give it one-second throughput CSVs and a JSON scenario. It returns a timeline of missing or corrected reports, accepted versions, and correctness on later batches. Simulated time advances directly between events. The example runs locally with Python 3.10+ and uses deterministic candidate programs.
 
-Its core capabilities include:
-
-- state-aware analysis-gap detection;
-- structured coding-task construction;
-- Codex CLI generation and repair;
-- code, data, measurement, and output validation;
-- persistent Artifact Memory; and
-- streaming preparation of fixed-duration segments from StarNet archives.
-
-<p align="center">
-  <img src="assets/starcodex_concept.png" width="92%" alt="StarCodex concept">
-</p>
-
-## Workflow
-
-<p align="center">
-  <img src="assets/starcodex_framework.png" width="94%" alt="StarCodex framework">
-</p>
-
-For each measurement batch, StarCodex follows five steps:
-
-1. **Detect** missing data, profile, feature, failure, or experiment analysis.
-2. **Formulate** the selected gap as a structured coding task and artifact contract.
-3. **Generate** an executable analysis program with Codex.
-4. **Validate and repair** the program using explicit validation feedback.
-5. **Commit** accepted artifacts to Artifact Memory and update the analysis state.
-
-## Installation
-
-```bash
+~~~bash
 git clone https://github.com/luopeng69131/StarCodex.git
 cd StarCodex
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install -e .
-```
 
-StarCodex requires Python 3.10 or later. The reference package has no mandatory
-third-party Python dependencies.
+starcodex simulate --scenario examples/simulator/scenario.json --output outputs/report.json
+~~~
 
-## Quick Start
+The first candidate fails validation; the second is accepted at **8 simulated seconds**. The repaired program recovers a forecast event spanning two segments, delivers **9/9** correct reports on time, and passes **1/1** held-out batch. The complete timeline, program adoptions, and held-out outputs are in `outputs/report.json`.
 
-### 1. Run the complete workflow locally
+| Change in the scenario | What it lets you study |
+| --- | --- |
+| Batch release times and dependent reports per batch | Report load and overlap with maintenance |
+| Report deadline, duration, and repair budget | Which reports a repair can recover in time |
+| Candidate order and simulated attempt duration | Validation failures, retries, and reuse |
+| History, forecast window, duration, capacity cap, and ratio | Which throughput-overestimation events qualify |
 
-The deterministic demo backend exercises task construction, artifact execution,
-validation, state update, and Artifact Memory without requiring an LLM account.
+Try a 6-second report deadline: the first batch expires before adoption, leaving **7/9** correct reports on time. See the [scenario specification and Python API](docs/SIMULATOR.md) to use your own reporting programs.
 
-```bash
-starcodex demo --workspace outputs/demo
-```
+## Work with your measurements
 
-### 2. Run with Codex
+Start with the [StarNet release](https://github.com/ConnectedSystemsLab/StarNet) for measured throughput and latency or use your own one-second throughput CSVs. [Data preparation](docs/DATASET.md) shows how to convert a StarNet log into simulator input, preserve missing seconds, and inspect archive-level coverage. The walkthrough CSVs are synthetic.
 
-Install and authenticate the [Codex CLI](https://github.com/openai/codex), then run:
+## Explore the method core
 
-```bash
-starcodex run \
-  --batch examples/demo_batch.json \
-  --workspace outputs/codex \
-  --backend codex \
-  --reasoning-effort high
-```
+The [architecture guide](docs/ARCHITECTURE.md) maps gap detection, structured tasks, coding backends, validation, and Artifact Memory to the Python modules. Run the task/validation workflow locally with:
 
-The generated program, validation feedback, accepted output, and state changes
-remain in the selected workspace for inspection.
+~~~bash
+starcodex demo --workspace outputs/harness
+~~~
 
-### 3. Prepare StarNet measurements
+Extend the harness with your own backend or connect an authenticated [Codex CLI](https://github.com/openai/codex). The [architecture guide](docs/ARCHITECTURE.md) describes the artifact interface and how to run generated code in a controlled workspace.
 
-Obtain the public measurements by following the instructions in the
-[ConnectedSystemsLab/StarNet](https://github.com/ConnectedSystemsLab/StarNet)
-repository, place the downloaded ZIP archives in one directory, and run:
+## License
 
-```bash
-starcodex prepare-starnet \
-  --data-root /path/to/starnet-archives \
-  --output outputs/starnet
-```
-
-The processor streams the archives and exports:
-
-- `valid_segments.csv`: valid fixed-duration measurement segments and summaries;
-- `processing_audit.json`: archive, run, rejection, and region counts.
-
-The default protocol uses 10-minute segments with at least 300 throughput and
-300 latency samples. See [Dataset Protocol](docs/DATASET.md) for the exact logic.
-
-## Repository Layout
-
-```text
-StarCodex/
-├── src/starcodex/          # Core harness and data processor
-├── examples/               # Minimal measurement-batch input
-├── tests/                  # Contract and workflow tests
-├── docs/                   # Architecture and dataset guides
-├── assets/                 # Paper concept and framework figures
-└── .github/workflows/      # Continuous integration
-```
-
-## Acknowledgements
-
-StarCodex uses measurements released by the
-[StarNet](https://github.com/ConnectedSystemsLab/StarNet) project. Please cite
-the original StarNet work when using its dataset.
+[MIT](LICENSE) for the project code and documentation. The figures are StarCodex project illustrations; upstream measurement datasets are available from their respective maintainers.

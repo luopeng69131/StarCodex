@@ -1,4 +1,9 @@
-# Architecture
+# Method core
+
+The [discrete-event simulator](SIMULATOR.md) connects scheduled report
+delivery, reference checks, accepted programs, and reuse in an executable
+scenario. The modules below expose the dynamic coding harness separately,
+so you can supply your own task context and validation criteria.
 
 StarCodex separates dynamic program generation from artifact acceptance. The
 architecture exposes each transition from measurement evidence to an accepted
@@ -34,6 +39,20 @@ The following interfaces support extension:
 - add artifact-specific schemas to `TaskBuilder`;
 - map accepted outputs into a project-specific experiment pipeline.
 
-The generated task workspace is the audit boundary. It contains the task JSON,
+The generated task workspace contains the task JSON,
 artifact contract, generated program, execution output, validation feedback, and
 Codex run record.
+
+Install and authenticate the [Codex CLI](https://github.com/openai/codex) to
+use the optional backend:
+
+~~~bash
+starcodex run --batch examples/demo_batch.json --workspace outputs/codex --backend codex
+~~~
+
+The CLI backend writes a task bundle and asks Codex for a program following
+the artifact contract. The local validator runs the resulting Python as a
+subprocess. Review candidate code and use an isolated, low-privilege work
+environment for generated programs; the output checks assess report structure
+and evidence references. For numerical validation, implement a report-specific
+reference check as in the simulator.

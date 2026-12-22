@@ -30,7 +30,7 @@ class StarCodexHarness:
         detector: GapDetector | None = None,
         validator: ArtifactValidator | None = None,
     ) -> None:
-        self.workspace = Path(workspace)
+        self.workspace = Path(workspace).resolve()
         self.workspace.mkdir(parents=True, exist_ok=True)
         self.backend = backend
         self.detector = detector or GapDetector()

@@ -35,22 +35,29 @@ class ArtifactValidator:
         if not results[ValidationLevel.DATA].passed:
             return self._ordered(task, results)
 
-        execution = subprocess.run(
-            [
-                sys.executable,
-                str(program),
-                "--task",
-                str(task_path),
-                "--output",
-                str(output_path),
-            ],
-            cwd=program.parent,
-            text=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            timeout=self.timeout_s,
-            check=False,
-        )
+        output_path.unlink(missing_ok=True)
+        try:
+            execution = subprocess.run(
+                [
+                    sys.executable,
+                    str(program),
+                    "--task",
+                    str(task_path),
+                    "--output",
+                    str(output_path),
+                ],
+                cwd=program.parent,
+                text=True,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                timeout=self.timeout_s,
+                check=False,
+            )
+        except subprocess.TimeoutExpired:
+            results[ValidationLevel.OUTPUT] = ValidationResult(
+                ValidationLevel.OUTPUT, False, "artifact execution timed out"
+            )
+            return self._ordered(task, results)
         if execution.returncode != 0:
             results[ValidationLevel.OUTPUT] = ValidationResult(
                 ValidationLevel.OUTPUT,
@@ -125,7 +132,9 @@ class ArtifactValidator:
     ) -> tuple[ValidationResult, dict]:
         try:
             payload = json.loads(output_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as error:
+            if not isinstance(payload, dict):
+                raise ValueError("artifact output must be a JSON object")
+        except (OSError, ValueError) as error:
             return (
                 ValidationResult(
                     ValidationLevel.OUTPUT,
@@ -168,7 +177,11 @@ class ArtifactValidator:
     ) -> ValidationResult:
         evidence_refs = payload.get("evidence_refs")
         available = set(task.gap.evidence)
-        referenced = set(evidence_refs) if isinstance(evidence_refs, list) else set()
+        referenced = (
+            set(evidence_refs)
+            if isinstance(evidence_refs, list) and all(isinstance(x, str) for x in evidence_refs)
+            else set()
+        )
         unknown = sorted(referenced.difference(available))
         passed = bool(referenced) and not unknown
         return ValidationResult(

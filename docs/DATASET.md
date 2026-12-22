@@ -1,54 +1,49 @@
-# StarNet Dataset Protocol
+# Data preparation
 
-## Source
+The upstream [StarNet project](https://github.com/ConnectedSystemsLab/StarNet#starnet-measurement-dataset)
+provides the measurement archives and collection documentation. The original
+[WetLinks](https://github.com/sys-uos/WetLinks) and
+[Starlink road measurement](https://github.com/NUWiNS/LEONET26-A-Cross-US-View-of-Starlink-PoP-and-Satellite-Assignment-Strategy-to-Mobile-Users)
+projects provide additional measurement sources. Use the upstream terms to
+obtain and reuse their data.
 
-StarCodex uses the public measurement release from
-[ConnectedSystemsLab/StarNet](https://github.com/ConnectedSystemsLab/StarNet).
-The upstream repository provides the measurement archives and collection details.
+## From StarNet log to simulator input
 
-## Inputs
+List the contents of a downloaded archive, pick one network measurement log,
+and convert it:
 
-Place the official regional ZIP archives in one directory. The processor finds
-each `network_measurements.log` member and, when available, the corresponding
-`sat_measurements.log` member.
+~~~bash
+python -m zipfile -l data/region.zip
+starcodex convert-trace --archive data/region.zip \
+  --member collection/run/network_measurements.log \
+  --run-id example-run --segment-seconds 600 --output outputs/run.csv
+~~~
 
-## Segment Construction
+`--member` uses the exact path printed by the ZIP listing. The converter reads
+throughput observations from that member, averages valid readings within each
+observed second, and assigns segment IDs by elapsed time. It writes the
+simulator's four input columns and leaves unobserved seconds absent. Use the
+generated CSV path in a [scenario](SIMULATOR.md); choose window durations and a
+capacity cap that are appropriate for the traces.
 
-For each measurement run, the processor:
+## Inspect archive coverage
 
-1. reads the first and last valid network timestamps;
-2. computes the number of complete fixed-duration intervals;
-3. maps throughput and latency sample sequences proportionally to those intervals;
-4. retains an interval when it meets both sample-count requirements; and
-5. reports throughput, latency, source-run, region, and run-level handover summaries.
+For archive-wide segment summaries:
 
-The default settings are:
+~~~bash
+starcodex prepare-starnet --data-root data --output outputs/starnet
+~~~
 
-| Setting | Value |
-| --- | ---: |
-| Segment duration | 600 s |
-| Minimum throughput samples | 300 |
-| Minimum latency samples | 300 |
+This separate preprocessing utility streams regional ZIP members and exports
+`valid_segments.csv` and `processing_audit.json`. By default it maps the
+ordered throughput and latency samples proportionally into complete 600-second
+intervals and retains intervals with at least 300 throughput and 300 latency
+samples. Those summary rows describe archive coverage; use `convert-trace`
+when the simulator needs original elapsed times and missing-second locations.
 
-The ZIP members are scanned as streams. The implementation uses two passes over
-each network log to reproduce duration-based sample mapping without retaining a
-complete multi-gigabyte log in memory.
+## Example inputs
 
-## Outputs
-
-`valid_segments.csv` contains one record per valid segment with throughput,
-latency, region, source-run, and handover summary fields. `processing_audit.json`
-records source archives, regional counts, runs seen, candidate windows, and
-rejected windows.
-
-With the three official archives used in the paper, the default protocol yields
-5,814 valid 10-minute segments: 4,421 US, 1,150 OSN, and 243 VIC segments. Counts
-may change if the upstream release changes.
-
-## Command
-
-```bash
-starcodex prepare-starnet \
-  --data-root /path/to/starnet-archives \
-  --output outputs/starnet
-```
+[The walkthrough](../examples/simulator/) uses original synthetic traces. The
+rows are small enough to inspect directly and contain deliberately placed drops
+and storage boundaries. Replace them with your own processed measurements to
+investigate a new scenario.

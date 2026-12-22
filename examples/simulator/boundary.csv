@@ -1,0 +1,11 @@
+run_id,second,segment_id,throughput_mbps
+run-a,0,a,50
+run-a,1,a,52
+run-a,2,a,50
+run-a,3,a,52
+run-a,4,a,9
+run-a,5,a,9
+run-a,6,b,8
+run-a,7,b,8
+run-a,8,b,50
+run-a,9,b,52
